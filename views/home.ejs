@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>The Blog Squad</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <h1>The Blog Squad</h1>
+
+  <!-- Login / Signup / Welcome -->
+  <% if (!user) { %>
+    <a href="/signin">Sign In</a> |
+    <a href="/signup">Sign Up</a>
+  <% } else { %>
+    <p>Welcome, <%= user.name %>!</p>
+    <a href="/logout">Logout</a>
+  <% } %>
+
+  <hr>
+
+  <!-- Create Post (only if logged in) -->
+  <% if (user) { %>
+    <h2>Create a New Post</h2>
+    <form action="/create" method="POST">
+      <input type="text" name="title" placeholder="Post Title" required>
+      <textarea name="text" placeholder="Write your post..." required></textarea>
+      <button type="submit">Create Post</button>
+    </form>
+  <% } else { %>
+    <p>You must sign in to create a post.</p>
+  <% } %>
+
+  <hr>
+
+  <h2>All Posts</h2>
+
+  <% if (blogPosts.length === 0) { %>
+    <p>No Blog Posts yet.</p>
+  <% } %>
+
+  <% blogPosts.forEach(post => { %>
+    <div class="blogPost">
+      <h4><%= post.title %></h4>
+
+      <!-- Convert newlines to <br> -->
+      <p><%- post.body.replace(/\n/g, '<br>') %></p>
+
+      <small>
+        By <%= post.creator_name %> —
+        <%= new Date(post.date_created).toLocaleString() %>
+      </small>
+      <br>
+
+      <!-- Only show Edit/Delete if user created the post -->
+      <% if (user && user.user_id === post.creator_user_id) { %>
+        <a href="/edit/<%= post.blog_id %>">Edit</a>
+        <a href="/delete/<%= post.blog_id %>">Delete</a>
+      <% } %>
+    </div>
+  <% }) %>
+
+</body>
+</html>
